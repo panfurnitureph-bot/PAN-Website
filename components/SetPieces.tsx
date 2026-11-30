@@ -33,15 +33,18 @@ export function SetIncludes({ pieces }: { pieces: SetPiece[] }) {
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B08A3E]">This set includes</p>
       <ul className="mt-3 grid gap-2.5">
         {pieces.map(({ qty, product: p }) => (
-          <li key={p.slug} className="flex items-center gap-3">
-            <span className="relative block h-11 w-11 shrink-0 overflow-hidden rounded-lg pf-stage shadow-[0_0_0_1px_#E4DACA]">
-              {p.images[0] && <Image src={p.images[0]} alt="" fill sizes="44px" className="object-contain p-1 mix-blend-multiply" />}
-            </span>
-            <span className="min-w-0 flex-1 text-[14px] text-ink">
-              <b className="tabular-nums">{qty} ×</b>{" "}
-              <Link href={`/products/${p.slug}`} className="hover:underline">{p.name}</Link>
-            </span>
-            <span className="text-[11px] uppercase tracking-[0.1em] text-stone">{p.categoryTitle ?? ""}</span>
+          <li key={p.slug}>
+            {/* BUONG HILERA AY LINK (Joe 2026-11-30): pindot kahit saan = page ng piraso */}
+            <Link href={`/products/${p.slug}`} className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-1.5 transition hover:bg-[#F7F1E6]">
+              <span className="relative block h-11 w-11 shrink-0 overflow-hidden rounded-lg pf-stage shadow-[0_0_0_1px_#E4DACA]">
+                {p.images[0] && <Image src={p.images[0]} alt="" fill sizes="44px" className="object-contain p-1 mix-blend-multiply" />}
+              </span>
+              <span className="min-w-0 flex-1 text-[14px] text-ink">
+                <b className="tabular-nums">{qty} ×</b> <span className="group-hover:underline">{p.name}</span>
+              </span>
+              <span className="text-[11px] uppercase tracking-[0.1em] text-stone">{p.categoryTitle ?? ""}</span>
+              <span aria-hidden className="text-stone transition group-hover:translate-x-0.5 group-hover:text-[#B08A3E]">→</span>
+            </Link>
           </li>
         ))}
       </ul>
