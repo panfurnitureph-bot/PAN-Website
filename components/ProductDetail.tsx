@@ -21,7 +21,7 @@ import type { MtoItemConfig } from "@/lib/content";
 import FitModal from "@/components/FitModal";
 import { packagedFrom } from "@/lib/packaged";
 import FitImage from "@/components/FitImage";
-import { PartOfSets } from "@/components/SetPieces";
+import { PartOfSets, SetIncludes, type SetPiece, type SetRef } from "@/components/SetPieces";
 import { toast } from "@/components/Toast";
 
 // Fallback na 6 bed sizes kung walang custom na bedSizes ang product
@@ -44,6 +44,8 @@ export default function ProductDetail({
   site,
   mto,
   categoryTitle,
+  setPieces = [],
+  partOf = [],
 }: {
   product: Product;
   site: SiteContent;
@@ -51,6 +53,9 @@ export default function ProductDetail({
   mto?: MtoItemConfig | null;
   // Eyebrow sa itaas ng pangalan (hal. "Swivel Chair").
   categoryTitle?: string;
+  // SET (Joe 2026-11-30): ang laman ng Dining Set, at ang mga set na kinabibilangan ng pirasong ito.
+  setPieces?: SetPiece[];
+  partOf?: SetRef[];
 }) {
   // MTO: customizable = ang MtoOptions panel ang options UI; locked = as-is
   // page (presyo + Add to cart lang, walang classic options).
@@ -425,6 +430,9 @@ export default function ProductDetail({
         {/* MADE-TO-ORDER panel — pumapalit sa classic options kapag may
             published config ang item sa IMS configurator. */}
         {(mtoActive || mtoLocked) && mto && <MtoOptions cfg={mto} product={product} site={site} locked={mtoLocked} />}
+
+        {/* THIS SET INCLUDES (Joe 2026-11-30): kita agad ang laman ng set, sa ilalim ng presyo */}
+        <SetIncludes pieces={setPieces} />
 
         {/* Price block */}
         {!hideOpts && (
@@ -910,7 +918,7 @@ export default function ProductDetail({
         })()}
 
         {/* PART OF A SET (Joe 2026-11-30): link pabalik sa Dining Set na kasama ang pirasong ito */}
-        <PartOfSets product={product} />
+        <PartOfSets sets={partOf} />
 
         {/* Will it fit? + View dimensions, tapos trust list (mockup 2026-09-04) */}
         <div className="flex flex-wrap items-center gap-6 mt-6">

@@ -9,7 +9,7 @@ import Link from "next/link";
 import { COLLECTIONS, getProduct, products, site } from "@/lib/products";
 import { loadItemConfig, primeStoreContent } from "@/lib/content";
 import ProductDetail from "@/components/ProductDetail";
-import { SetPieces } from "@/components/SetPieces";
+import { SetPieces, type SetPiece, type SetRef } from "@/components/SetPieces";
 import ProductTabs from "@/components/ProductTabs";
 
 // Walang cache: sariwang kuha sa Supabase kada page load, kaya ang binago sa
@@ -57,6 +57,20 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
   // kapag meron, ang MTO options panel ang papalit sa classic options.
   const mto = await loadItemConfig(product.sku);
 
+  // SET PIECES (Joe 2026-11-30): hinahanap DITO sa server (primed na ang products) - sa browser ay
+  // ang naka-bundle na JSON lang ang listahan, kaya hindi nakikita ang mga piraso doon.
+  type SI = { sku?: string; qty?: number };
+  const itemsOf = (p: unknown): SI[] => { const r = (p as { setItems?: unknown }).setItems; return Array.isArray(r) ? (r as SI[]) : []; };
+  const setPieces: SetPiece[] = itemsOf(product)
+    .map((it) => ({ qty: Math.max(1, Number(it.qty) || 1), product: products.find((x) => !!x.sku && x.sku === it.sku) }))
+    .filter((x): x is SetPiece => !!x.product);
+  const partOf: SetRef[] = product.sku
+    ? products.filter((s) => itemsOf(s).some((it) => it.sku === product.sku)).map((s) => {
+        const r = Number((s as unknown as { mtoReadyPrice?: number }).mtoReadyPrice ?? 0);
+        return { slug: s.slug, name: s.name, image: s.images[0] ?? null, price: r > 0 ? r : s.price };
+      })
+    : [];
+
   const categoryTitle =
     COLLECTIONS[product.category]?.title ?? product.category.replace(/-/g, " ");
 
@@ -74,10 +88,10 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
       </nav>
 
       {/* 1 — GALLERY + OPTIONS */}
-      <ProductDetail product={product} site={site} mto={mto} categoryTitle={categoryTitle} />
+      <ProductDetail product={product} site={site} mto={mto} categoryTitle={categoryTitle} setPieces={setPieces} partOf={partOf} />
 
       {/* 1b — SET PIECES (Joe 2026-11-30): ang mga piraso ng Dining Set, nabibili isa-isa */}
-      <SetPieces product={product} />
+      <SetPieces pieces={setPieces} />
 
       {/* 2 — FULL-WIDTH TABS */}
       <ProductTabs product={product} site={site} mto={mto} />
