@@ -21,6 +21,7 @@ import type { MtoItemConfig } from "@/lib/content";
 import FitModal from "@/components/FitModal";
 import { packagedFrom } from "@/lib/packaged";
 import FitImage from "@/components/FitImage";
+import { PartOfSets } from "@/components/SetPieces";
 import { toast } from "@/components/Toast";
 
 // Fallback na 6 bed sizes kung walang custom na bedSizes ang product
@@ -907,6 +908,9 @@ export default function ProductDetail({
             </a>
           );
         })()}
+
+        {/* PART OF A SET (Joe 2026-11-30): link pabalik sa Dining Set na kasama ang pirasong ito */}
+        <PartOfSets product={product} />
 
         {/* Will it fit? + View dimensions, tapos trust list (mockup 2026-09-04) */}
         <div className="flex flex-wrap items-center gap-6 mt-6">

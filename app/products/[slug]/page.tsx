@@ -9,6 +9,7 @@ import Link from "next/link";
 import { COLLECTIONS, getProduct, products, site } from "@/lib/products";
 import { loadItemConfig, primeStoreContent } from "@/lib/content";
 import ProductDetail from "@/components/ProductDetail";
+import { SetPieces } from "@/components/SetPieces";
 import ProductTabs from "@/components/ProductTabs";
 
 // Walang cache: sariwang kuha sa Supabase kada page load, kaya ang binago sa
@@ -74,6 +75,9 @@ export default async function ProductPage(props: { params: Promise<{ slug: strin
 
       {/* 1 — GALLERY + OPTIONS */}
       <ProductDetail product={product} site={site} mto={mto} categoryTitle={categoryTitle} />
+
+      {/* 1b — SET PIECES (Joe 2026-11-30): ang mga piraso ng Dining Set, nabibili isa-isa */}
+      <SetPieces product={product} />
 
       {/* 2 — FULL-WIDTH TABS */}
       <ProductTabs product={product} site={site} mto={mto} />
