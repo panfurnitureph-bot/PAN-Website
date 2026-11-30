@@ -41,6 +41,17 @@ export function SetPieces({ product }: { product: Product }) {
     toast(`${qty} × ${p.name} added to cart`);
     setTimeout(() => setAdded(null), 1600);
   }
+  // BUONG SET, ISA-ISANG LINYA (Joe 2026-11-30): bawat piraso ay sariling linya sa cart at sa order,
+  // para malinaw sa workshop at delivery kung ano ang gagawin at ihahatid.
+  function addAll() {
+    for (const { it, p } of pieces) {
+      const line = readyCartLine(p, "");
+      addToCart(p.slug, line.key, it.qty, line.unitPrice, { baseLabel: line.baseLabel, basePrice: line.unitPrice, image: p.images[0], addOns: line.addOns });
+    }
+    setAdded("__all");
+    toast(`${product.name}: ${pieces.length} pieces added to cart`);
+    setTimeout(() => setAdded(null), 1600);
+  }
 
   return (
     <section aria-labelledby="set-pieces" className="mt-10 rounded-[22px] bg-white p-5 shadow-[0_0_0_1px_#E4DACA] sm:p-6">
@@ -75,8 +86,10 @@ export function SetPieces({ product }: { product: Product }) {
         ))}
       </ul>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFE7DA] pt-3 text-[13px] text-stone">
-        <span>Pieces bought separately</span>
-        <b className="tabular-nums text-ink">{formatPrice(total)}</b>
+        <span>All pieces <b className="tabular-nums text-ink">{formatPrice(total)}</b></span>
+        <button type="button" onClick={addAll} className="rounded-full bg-[#3E3220] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2A2116]">
+          {added === "__all" ? "Added to cart" : "Add all pieces to cart"}
+        </button>
       </div>
     </section>
   );
